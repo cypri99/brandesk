@@ -17,6 +17,10 @@ import CryptoKit
     var currentBuild: Int {
         (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String).flatMap(Int.init) ?? 5
     }
+    var versionLabel: String {
+        let version=Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "1.2.2"
+        return "Version \(version) (build \(currentBuild))"
+    }
     func check() {
         guard !checking, Date().timeIntervalSince(lastAttempt)>=21_600 else { return }
         checking=true

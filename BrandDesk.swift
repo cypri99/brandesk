@@ -130,7 +130,9 @@ struct Dashboard: View {
                 Image(systemName:"rectangle.stack.fill").font(.system(size:20)).foregroundStyle(.white)
                     .frame(width:36,height:36).background(accent.gradient,in:RoundedRectangle(cornerRadius:11))
                 Text("BrandDesk").font(.system(size:19,weight:.bold,design:.rounded))
-            }.padding(.bottom,32).padding(.leading,8)
+            }.padding(.bottom,4).padding(.leading,8)
+            Text(updater.versionLabel).font(.caption).foregroundStyle(.white.opacity(0.55))
+                .padding(.leading,8).padding(.bottom,28)
             Text("WORKSPACE").font(.caption.bold()).tracking(1.4).foregroundStyle(.white.opacity(0.55)).padding(.leading,12).padding(.bottom,6)
             ForEach(Filter.allCases,id:\.self) { f in
                 Button { filter=f; search="" } label: {

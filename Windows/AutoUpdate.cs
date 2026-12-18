@@ -29,6 +29,12 @@ namespace BrandDesk {
         static bool checking,prepared;
         static DateTime nextCheck=DateTime.UtcNow;
 
+        public static string VersionLabel {
+            get {
+                var version=System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+                return "Version "+(version==null?"1.2.2":version.ToString(3))+" (build "+CurrentBuild()+")";
+            }
+        }
         public static int CurrentBuild(string directory=null) {
             try {
                 var path=Path.Combine(directory??AppDomain.CurrentDomain.BaseDirectory,"BrandDesk.build");

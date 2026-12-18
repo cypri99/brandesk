@@ -60,7 +60,8 @@ namespace BrandDesk {
             var main=new DockPanel();Content=main;
             var nav=new DockPanel {Width=211,Background=Paint(Navy)};
             Put(main,nav,Dock.Left);
-            Put(nav,Txt("◈  BrandDesk",23,"White",true).WithMargin(new Thickness(22,28,0,42)));
+            Put(nav,Txt("◈  BrandDesk",23,"White",true).WithMargin(new Thickness(22,28,0,4)));
+            Put(nav,Txt(AutoUpdate.VersionLabel,11,"#B1B5D1").WithMargin(new Thickness(22,0,0,32)));
             Put(nav,Txt("WORKSPACE",11,"#B1B5D1",true).WithMargin(new Thickness(24,0,0,12)));
             Put(nav,Txt("Saved on this PC",13,"#B1B5D1").WithMargin(new Thickness(24,20,0,24)),Dock.Bottom);
             Put(nav,Btn("How it works",()=>MessageBox.Show(this,
