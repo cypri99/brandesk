@@ -134,7 +134,7 @@ import Darwin
         let log=try FileHandle(forWritingTo:logURL)
         let task=Process()
         task.executableURL=try python()
-        task.arguments=[try helper().path,directory.path,page]
+        task.arguments=[try helper().path,directory.path,page,brand.device.rawValue]
         task.standardOutput=log
         task.standardError=log
         task.terminationHandler={_ in try? log.close()}

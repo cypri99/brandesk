@@ -32,7 +32,7 @@ namespace BrandDesk {
         public static string VersionLabel {
             get {
                 var version=System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-                return "Version "+(version==null?"1.2.2":version.ToString(3))+" (build "+CurrentBuild()+")";
+                return "Version "+(version==null?"1.3.0":version.ToString(3))+" (build "+CurrentBuild()+")";
             }
         }
         public static int CurrentBuild(string directory=null) {

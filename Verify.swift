@@ -7,7 +7,7 @@ import AppKit
             let directory=URL(fileURLWithPath:folder)
             let source=Store(root:root.appendingPathComponent("Source"))
             for (i,page) in Destination.allCases.enumerated() {
-                let brand=Brand(name:"Café "+String(i),handle:"team_"+String(i),destination:page,color:i)
+                let brand=Brand(name:"Café "+String(i),handle:"team_"+String(i),destination:page,device:i==1 ? .android : .desktop,color:i)
                 try source.save(brand)
                 if i==2 {source.archive(brand.id)}
             }
@@ -20,7 +20,7 @@ import AppKit
             let second=try destination.importSettings(data)
             precondition(first.added==4 && second.added==0 && second.skipped==4)
             for (a,b) in zip(source.brands,destination.brands) {
-                precondition(a.name==b.name && a.handle==b.handle && a.archived==b.archived && a.color==b.color && a.destination==b.destination)
+                precondition(a.name==b.name && a.handle==b.handle && a.archived==b.archived && a.color==b.color && a.destination==b.destination && a.device==b.device)
                 precondition(a.id != b.id && b.pid==nil && b.last==nil)
             }
             let single=try source.exportSettings(source.brands[0].id)
@@ -29,11 +29,16 @@ import AppKit
             precondition(result.added==1)
             print("Swift migration checks passed")
         }
-        let a=Brand(name:"Test A",destination:.blank), b=Brand(name:"Test B",destination:.blank)
+        let a=Brand(name:"Test A",destination:.blank), b=Brand(name:"Test B",destination:.blank,device:.android)
         try s.save(a); try s.save(b)
         do { try s.save(Brand(name:"test A")); fatalError("duplicate") } catch is Problem {}
         s.archive(a.id)
         precondition(Store(root:root).brands.first?.archived==true)
+        let android=Brand(name:"Android",device:.android)
+        try s.save(android)
+        precondition(Store(root:root).brands.last?.device == .android)
+        s.archive(android.id)
+        try s.delete(android.id){_ in}
         s.archive(a.id)
         print("Persistence, duplicate and archive checks passed")
         let extra=Brand(name:"Delete me")
@@ -96,6 +101,14 @@ import AppKit
             precondition(s.brands.first?.pid==firstPID)
             print("Opening the start page again retained the tracked browser.")
             try await s.open(b.id)
+            let runtimeURL=s.folder(b.id).appendingPathComponent("clearcote-runtime.json")
+            let runtime=try JSONSerialization.jsonObject(with:Data(contentsOf:runtimeURL)) as! [String:Any]
+            let versionURL=URL(string:"http://127.0.0.1:\(runtime["port"] as! Int)/json/version")!
+            let (versionData,_)=try await URLSession.shared.data(from:versionURL)
+            let version=try JSONSerialization.jsonObject(with:versionData) as! [String:Any]
+            let userAgent=version["User-Agent"] as? String ?? ""
+            precondition(userAgent.contains("Android") && userAgent.contains("Mobile"))
+            print("Android profile reported an Android mobile user agent")
             try await Task.sleep(nanoseconds:2_000_000_000)
             let restored=Store(root:root)
             restored.refresh()

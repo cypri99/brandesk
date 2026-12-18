@@ -52,6 +52,12 @@ struct Editor: View {
                 TextField("host:port:user:pass or http://user:pass@host:port",text:$brand.proxy)
                 Text("Saving a running profile switches new connections to this IP without closing its session.").font(.caption).foregroundStyle(.secondary)
             }
+            VStack(alignment:.leading) {
+                Picker("Device profile",selection:$brand.device) {
+                    ForEach(DeviceProfile.allCases,id:\.self) { item in Text(item.label).tag(item) }
+                }
+                Text("Android uses a persistent mobile identity. Close and reopen the browser after changing this setting.").font(.caption).foregroundStyle(.secondary)
+            }
             Picker("Open to",selection:$brand.destination) {
                 ForEach(Destination.allCases,id:\.self) { item in Text(item.rawValue).tag(item) }
             }
@@ -189,7 +195,7 @@ struct Dashboard: View {
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().disabled(busy).accessibilityLabel("Profile options")
             }
             HStack {
-                Label(b.destination.rawValue,systemImage:"globe").lineLimit(1)
+                Label(b.destination.rawValue+" · "+b.device.label,systemImage:b.device == .android ? "iphone" : "desktopcomputer").lineLimit(1)
                 Spacer()
                 Text(b.locationLabel).help(b.proxyIP.isEmpty ? "Current browser exit location" : b.proxyIP)
                 Spacer()
@@ -280,7 +286,7 @@ struct Dashboard: View {
         .alert("Automatic update",isPresented:Binding(get:{updater.notice != nil},set:{if !$0 {updater.notice=nil}})) {Button("OK"){updater.notice=nil}} message:{Text(updater.notice ?? "")}
         .alert("BrandDesk",isPresented:Binding(get:{store.error != nil},set:{if !$0 {store.error=nil}})) {Button("OK"){store.error=nil}} message:{Text(store.error ?? "")}
         .alert("Using BrandDesk",isPresented:$help) {Button("Got it"){}} message:{
-            Text("Create a profile and click Open. Sign in manually in ClearCote. The handle is a label, so check the active account before posting.\n\nFocus brings the browser forward. If you closed its last window, use … → Open start page. Close quits only that brand. Archive hides a closed profile and preserves its data. Choose … → Delete profile to remove it and trash its browser data.\n\nProfiles are stored in ~/Library/Application Support/BrandDesk. Quitting the dashboard leaves browsers open.")
+            Text("Create a profile and click Open. Sign in manually in ClearCote. The handle is a label, so check the active account before posting. Choose Desktop or Android when editing a profile; device changes apply after closing and reopening its browser.\n\nFocus brings the browser forward. If you closed its last window, use … → Open start page. Close quits only that brand. Archive hides a closed profile and preserves its data. Choose … → Delete profile to remove it and trash its browser data.\n\nProfiles are stored in ~/Library/Application Support/BrandDesk. Quitting the dashboard leaves browsers open.")
         }
     }
 }

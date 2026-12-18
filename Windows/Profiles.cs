@@ -17,16 +17,20 @@ namespace BrandDesk {
         [DataMember] public string ProxyIP {get;set;} = "";
         [DataMember] public bool ProxyLocationError {get;set;}
         [DataMember] public int Destination {get;set;}
+        [DataMember] public string Device {get;set;} = "desktop";
         [DataMember] public int Color {get;set;}
         [DataMember] public bool Archived {get;set;}
         [DataMember] public int Pid {get;set;}
         [DataMember] public long StartTicks {get;set;}
         [DataMember] public long Last {get;set;}
         public static readonly string[] Pages={"TikTok Studio","TikTok","New tab","TikTok login"};
+        public static readonly string[] Devices={"desktop","android"};
+        public static readonly string[] DeviceLabels={"Desktop","Android"};
         static readonly string[] Links={"https://www.tiktok.com/tiktokstudio","https://www.tiktok.com/","chrome://newtab/","https://www.tiktok.com/login"};
         public static readonly string[] Colors={"#5746D9","#007F82","#BB346C","#BB5517","#2367BB","#9035B6","#394D9B","#207950"};
         public string Url => Links[Destination];
         public string Page => Pages[Destination];
+        public string DeviceLabel => Device=="android" ? "Android" : "Desktop";
         public string Tint => Colors[Color];
         public string Label => Handle.Length==0 ? "No handle" : "@"+Handle;
         public string LocationLabel {
@@ -46,6 +50,7 @@ namespace BrandDesk {
             Name=(Name??"").Trim();
             Handle=(Handle??"").Trim().TrimStart('@');
             Proxy=(Proxy??"").Trim();ProxyCountry=ProxyCountry??"";ProxyIP=ProxyIP??"";
+            Device=string.IsNullOrEmpty(Device)?"desktop":Device;
             if(Id==Guid.Empty || Name.Length<1 || Name.Length>60 || Name.Any(char.IsControl))
                 throw new InvalidDataException("Enter a brand name of 1–60 characters.");
             if(!Regex.IsMatch(Handle,@"\A[A-Za-z0-9._]{0,24}\z"))
@@ -53,7 +58,7 @@ namespace BrandDesk {
             if(Proxy.Length>2048 || Proxy.IndexOfAny(new[]{'\r','\n'})>=0)
                 throw new InvalidDataException("Enter one valid proxy string.");
             if(Color<0 || Color>=Colors.Length || Destination<0 || Destination>=Pages.Length ||
-               Last<0 || Last>DateTime.MaxValue.Ticks || Pid<0 || (Archived && Pid!=0))
+               !Devices.Contains(Device) || Last<0 || Last>DateTime.MaxValue.Ticks || Pid<0 || (Archived && Pid!=0))
                 throw new InvalidDataException("Invalid profile data.");
         }
     }
@@ -99,13 +104,14 @@ namespace BrandDesk {
             [DataMember(IsRequired=true)] public string name;
             [DataMember(IsRequired=true)] public string handle;
             [DataMember(IsRequired=true)] public string destination;
+            [DataMember] public string device;
             [DataMember(IsRequired=true)] public int color;
             [DataMember(IsRequired=true)] public bool archived;
         }
         const string Format="BrandDesk.settings.v1";
         public byte[] ExportSettings(Guid? selected=null){
             var items=brands.Where(b=>!selected.HasValue || b.Id==selected.Value).Select(b=>new Item{
-                name=b.Name,handle=b.Handle,destination=b.Page,color=b.Color,archived=b.Archived
+                name=b.Name,handle=b.Handle,destination=b.Page,device=b.Device,color=b.Color,archived=b.Archived
             }).ToArray();
             if(items.Length==0) throw new InvalidDataException("There are no profiles to export.");
             using(var stream=new MemoryStream()){
@@ -125,7 +131,7 @@ namespace BrandDesk {
             foreach(var item in batch.profiles){
                 if(item==null || item.handle==null) throw new InvalidDataException("Invalid profile settings.");
                 var b=new Brand{Name=item.name,Handle=item.handle,Destination=Array.IndexOf(Brand.Pages,item.destination),
-                    Color=item.color,Archived=item.archived};
+                    Device=string.IsNullOrEmpty(item.device)?"desktop":item.device,Color=item.color,Archived=item.archived};
                 b.Validate();
                 if(names.Add(b.Name)) next.Add(b);
             }

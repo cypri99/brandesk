@@ -20,7 +20,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleName</key><string>BrandDesk</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.2.2</string>
+<key>CFBundleShortVersionString</key><string>1.3.0</string>
 <key>CFBundleVersion</key><string>$build</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

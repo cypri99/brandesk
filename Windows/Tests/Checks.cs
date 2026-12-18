@@ -20,7 +20,11 @@ try {
         var bytes=File.ReadAllBytes(Path.Combine(transfer,"mac.json"));
         Check(portable.ImportSettings(bytes,out var skipped)==4 && skipped==0,"Mac to Windows");
         Check(portable.All.Select(x=>x.Destination).SequenceEqual(new[]{0,1,2,3}) && portable.All.ElementAt(2).Archived,"pages and archive status");
+        Check(portable.All.Select(x=>x.Device).SequenceEqual(new[]{"desktop","android","desktop","desktop"}),"device preferences");
         Check(portable.ImportSettings(bytes,out skipped)==0 && skipped==4,"skip duplicates");
+        var legacySettings=System.Text.RegularExpressions.Regex.Replace(System.Text.Encoding.UTF8.GetString(bytes),",\"device\":\"(desktop|android)\"","");
+        var legacy=new Store(Path.Combine(root,"LegacyTransfer"));
+        Check(legacy.ImportSettings(System.Text.Encoding.UTF8.GetBytes(legacySettings),out _)==4 && legacy.All.All(x=>x.Device=="desktop"),"legacy exports default to Desktop");
         File.WriteAllBytes(Path.Combine(transfer,"windows.json"),portable.ExportSettings());
         var one=new Store(Path.Combine(root,"Single"));
         Check(one.ImportSettings(portable.ExportSettings(portable.All.First().Id),out skipped)==1,"single profile");
@@ -28,7 +32,7 @@ try {
         Invalid(()=>one.ImportSettings(invalid,out _),"invalid destination rejected");
         Check(one.All.Count()==1,"failed import is atomic");
     }
-    var a=new Brand{Name=" Studio A ",Handle="@team_a",Color=3};
+    var a=new Brand{Name=" Studio A ",Handle="@team_a",Device="android",Color=3};
     var b=new Brand{Name="City Media",Destination=1};
     store.Save(a);store.Save(b);
     var again=new Store(root);
@@ -37,7 +41,8 @@ try {
     Check(a.Name=="Studio A" && a.Handle=="team_a" && a.Initials=="SA","labels");
     Check(a.Matches("@TEAm") && b.Matches("media"),"search");
     Check(again.Folder(a)!=again.Folder(b),"distinct folders");
-    Check(again.Arguments(a).Contains("\""+again.Folder(a)+"\"") && again.Arguments(a).EndsWith("https://www.tiktok.com/tiktokstudio"),"spaces in folder and Studio URL");
+    Check(a.Device=="android" && b.Device=="desktop" && new Brand().Device=="desktop","Android persistence and desktop default");
+    Check(again.Arguments(a).Contains("\""+again.Folder(a)+"\"") && again.Arguments(a).EndsWith("https://www.tiktok.com/tiktokstudio android"),"spaces in folder, Studio URL and Android launch option");
     var updateBytes=new MemoryStream();
     using(var archive=new ZipArchive(updateBytes,ZipArchiveMode.Create,true)) {
         void Entry(string name,string value){using(var writer=new StreamWriter(archive.CreateEntry(name).Open()))writer.Write(value);}

@@ -14,9 +14,14 @@ CLEARCOTE_LICENSE_KEY. Sessions persist in each profile's existing browser folde
 
 1. Extract the ZIP into a local folder. Keep BrandDesk.exe and its .config together.
 2. Double-click BrandDesk.exe.
-3. Choose New profile. Enter your brand name, optional handle, start page and color.
+3. Choose New profile. Enter your brand name, optional handle, device, start page and color.
 4. Click Open, then sign in to the correct TikTok account directly in ClearCote.
    The handle shown on a card is a label. Verify your account before publishing.
+
+Edit profile includes a Desktop/Android choice. Existing profiles default to
+Desktop. Android uses ClearCote's best-effort mobile persona with a persistent
+identity tied to the profile. Close and reopen the browser after changing it.
+Cookies and site storage stay in the same profile folder.
 
 Edit profile includes an optional proxy string: host:port:user:pass, host:port,
 or an HTTP/HTTPS proxy URL. Saving a running profile changes its exit IP without
@@ -70,11 +75,11 @@ Export profile). Copy the JSON file to your other computer. In BrandDesk
 1.2 or newer, choose Import profiles. Matching names, including archived
 ones, are skipped. New profiles get new IDs. Refresh the MCP brand list.
 
-Includes names, handles, colors, start pages and archive flags. Treat the
+Includes names, handles, colors, device types, start pages and archive flags. Treat the
 file as private. It contains no browser data, cookies or sign-in tokens.
 Open each imported profile and sign in directly in ClearCote.
 
-BrandDesk 1.2.2
+BrandDesk 1.3.0
 ---------------
 Use list_brands, then get_brand with a profile_id to look up a saved brand.
 The response includes profile_id, name, handle, destination, color, archived,

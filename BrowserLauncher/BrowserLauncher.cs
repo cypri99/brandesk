@@ -16,7 +16,7 @@ using System.Runtime.CompilerServices;
 namespace BrandDesk {
     static class BrowserLauncher {
         // Keep the flags and the process lifecycle in the same module.
-        public static string Arguments(this Store store, Brand b) => "\""+store.Folder(b)+"\" "+b.Url;
+        public static string Arguments(this Store store, Brand b) => "\""+store.Folder(b)+"\" "+b.Url+" "+b.Device;
         [DataContract] sealed class RuntimeInfo {
             [DataMember] public int browser_pid {get;set;}
             [DataMember] public int helper_pid {get;set;}

@@ -65,7 +65,7 @@ namespace BrandDesk {
             Put(nav,Txt("WORKSPACE",11,"#B1B5D1",true).WithMargin(new Thickness(24,0,0,12)));
             Put(nav,Txt("Saved on this PC",13,"#B1B5D1").WithMargin(new Thickness(24,20,0,24)),Dock.Bottom);
             Put(nav,Btn("How it works",()=>MessageBox.Show(this,
-                "Create a profile and open it. Sign in manually in ClearCote. The handle is a label, so check the active account before posting.\n\nClose requests that all windows for that brand close. Save drafts first. Browser data stays on this PC. Archive hides the profile until restored. Delete removes it and sends its browser data to the Recycle Bin.\n\nQuitting BrandDesk leaves open browsers running.","BrandDesk"),Navy,"White"),Dock.Bottom);
+                "Create a profile and open it. Sign in manually in ClearCote. The handle is a label, so check the active account before posting. Choose Desktop or Android when editing a profile; device changes apply after closing and reopening its browser.\n\nClose requests that all windows for that brand close. Save drafts first. Browser data stays on this PC. Archive hides the profile until restored. Delete removes it and sends its browser data to the Recycle Bin.\n\nQuitting BrandDesk leaves open browsers running.","BrandDesk"),Navy,"White"),Dock.Bottom);
             Put(nav,Btn("Export all profiles",()=>ExportSettings(),Navy,"White"),Dock.Bottom);
             Put(nav,Btn("Import profiles",ImportSettings,Navy,"White"),Dock.Bottom);
             Put(nav,sidebar.WithMargin(new Thickness(11,0,11,0)));
@@ -205,7 +205,7 @@ namespace BrandDesk {
                 Put(bottom,Btn("Start page",()=>{BrowserLauncher.Open(store,b,true); Sync(true);}),Dock.Right);
             }
             Put(bottom,Txt(live?"●  Running":b.Archived?"Archived":b.Pid!=0?"ClearCote in background":"●  Closed",13,live?"#13764D":Grey,true).WithMargin(new Thickness(0,0,15,0)),Dock.Left);
-            Put(bottom,Txt(b.Page+"    ·    "+b.LastLabel,13,Grey));
+            Put(bottom,Txt(b.Page+" · "+b.DeviceLabel+"    ·    "+b.LastLabel,13,Grey));
             content.Children.Add(bottom);
             return Box(content,"White",16).WithMargin(new Thickness(0,0,6,12));
         }
@@ -222,6 +222,9 @@ namespace BrandDesk {
             var handle=Field(b.Handle); Add("TikTok handle (optional label)",handle);
             var proxy=Field(b.Proxy); Add("Proxy string (optional)",proxy);
             proxy.ToolTip="host:port:user:pass or http://user:pass@host:port. Saving a running profile changes its exit IP without closing the session.";
+            var device=new ComboBox {ItemsSource=Brand.DeviceLabels,SelectedIndex=Array.IndexOf(Brand.Devices,b.Device),Padding=new Thickness(9),FontSize=14};
+            Add("Device profile",device);
+            device.ToolTip="Android uses a persistent mobile identity. Close and reopen the browser after changing this setting.";
             var page=new ComboBox {ItemsSource=Brand.Pages,SelectedIndex=b.Destination,Padding=new Thickness(9),FontSize=14};
             Add("Open to",page);
             var colors=new ComboBox {Padding=new Thickness(9),FontSize=14};
@@ -235,6 +238,7 @@ namespace BrandDesk {
                 var updated=create?b:store.All.Single(x=>x.Id==b.Id);
                 updated.Name=name.Text; updated.Handle=handle.Text; updated.Proxy=proxy.Text;
                 updated.Color=colors.SelectedIndex; updated.Destination=page.SelectedIndex;
+                updated.Device=Brand.Devices[device.SelectedIndex];
                 store.Save(updated);
                 if(updated.Pid>0) BrowserLauncher.SetProxy(store.Folder(updated),updated.Proxy);
                 dialog.DialogResult=true;

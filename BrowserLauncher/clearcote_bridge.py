@@ -263,18 +263,15 @@ def distribution_key():
     return None
 
 
-def launch_options(directory, page, local_proxy):
-    return {
+def launch_options(directory, page, local_proxy, device="desktop"):
+    options = {
         "user_data_dir": str(directory),
         "headless": False,
         "quiet": True,
-        "profile": "auto",
         "version": os.environ.get("BRANDDESK_CLEARCOTE_VERSION", "latest"),
         "license_key": distribution_key(),
         "proxy": {"server": local_proxy},
         "args": [
-            "--window-size=1280,900",
-            "--force-device-scale-factor=1",
             "--no-first-run",
             "--no-default-browser-check",
             "--disable-password-manager",
@@ -282,6 +279,13 @@ def launch_options(directory, page, local_proxy):
             page,
         ],
     }
+    if device == "android":
+        options["platform"] = "android"
+        options["fingerprint"] = "branddesk-" + directory.name.lower()
+    else:
+        options["profile"] = "auto"
+        options["args"][:0] = ["--window-size=1280,900", "--force-device-scale-factor=1"]
+    return options
 
 
 def remove_own_runtime(path):
@@ -326,7 +330,7 @@ def lookup_location(proxy_url, directory, generation, current_generation):
         atomic_write(directory / LOCATION_FILE, json.dumps(location))
 
 
-def run(directory, page):
+def run(directory, page, device="desktop"):
     try:
         from clearcote import GeoipError, serve
     except ImportError:
@@ -353,7 +357,7 @@ def run(directory, page):
     signal.signal(signal.SIGTERM, stop)
     try:
         switching_proxy = SwitchingProxy(read_proxy(proxy_path))
-        options = launch_options(directory, page, switching_proxy.url)
+        options = launch_options(directory, page, switching_proxy.url, device)
         try:
             server = serve(geoip=True, ready_timeout=120, **options)
         except GeoipError:
@@ -424,8 +428,9 @@ def main():
     parser = argparse.ArgumentParser(description="Run one persistent BrandDesk ClearCote browser.")
     parser.add_argument("directory", type=Path)
     parser.add_argument("page")
+    parser.add_argument("device", choices=("desktop", "android"), nargs="?", default="desktop")
     args = parser.parse_args()
-    return run(args.directory.resolve(), args.page)
+    return run(args.directory.resolve(), args.page, args.device)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,10 @@ enum Destination: String, Codable, CaseIterable {
         }
     }
 }
+enum DeviceProfile: String, Codable, CaseIterable {
+    case desktop, android
+    var label: String { rawValue.capitalized }
+}
 struct Brand: Codable, Identifiable {
     var id = UUID()
     var name = ""
@@ -20,6 +24,7 @@ struct Brand: Codable, Identifiable {
     var proxyIP = ""
     var proxyLocationError = false
     var destination = Destination.studio
+    var device = DeviceProfile.desktop
     var color = 0
     var last: Date?
     var pid: pid_t?
@@ -39,7 +44,7 @@ struct Brand: Codable, Identifiable {
 }
 extension Brand {
     private enum CodingKeys: String, CodingKey {
-        case id,name,handle,proxy,proxyCountry,proxyIP,proxyLocationError,destination,color,last,pid,launched,archived
+        case id,name,handle,proxy,proxyCountry,proxyIP,proxyLocationError,destination,device,color,last,pid,launched,archived
     }
     init(from decoder: Decoder) throws {
         let values=try decoder.container(keyedBy:CodingKeys.self)
@@ -51,6 +56,7 @@ extension Brand {
         proxyIP=try values.decodeIfPresent(String.self,forKey:.proxyIP) ?? ""
         proxyLocationError=try values.decodeIfPresent(Bool.self,forKey:.proxyLocationError) ?? false
         destination=try values.decode(Destination.self,forKey:.destination)
+        device=try values.decodeIfPresent(DeviceProfile.self,forKey:.device) ?? .desktop
         color=try values.decode(Int.self,forKey:.color)
         last=try values.decodeIfPresent(Date.self,forKey:.last)
         pid=try values.decodeIfPresent(pid_t.self,forKey:.pid)
@@ -111,10 +117,10 @@ struct Problem: LocalizedError {
         guard b.proxy.utf8.count<=2048, !b.proxy.contains(where:{$0=="\n" || $0=="\r"}) else { throw Problem("Enter one valid proxy string.") }
         guard !brands.contains(where: {$0.id != b.id && $0.name.localizedCaseInsensitiveCompare(b.name) == .orderedSame}) else { throw Problem("This name is already saved. Check archived profiles too.") }
         if brands.contains(where: {$0.id == b.id}) {
-            try update(b.id) { $0.name=b.name; $0.handle=b.handle; $0.proxy=b.proxy; $0.color=b.color; $0.destination=b.destination }
+            try update(b.id) { $0.name=b.name; $0.handle=b.handle; $0.proxy=b.proxy; $0.color=b.color; $0.destination=b.destination; $0.device=b.device }
         } else {
             var fresh = Brand()
-            fresh.id=b.id; fresh.name=b.name; fresh.handle=b.handle; fresh.proxy=b.proxy; fresh.color=b.color; fresh.destination=b.destination
+            fresh.id=b.id; fresh.name=b.name; fresh.handle=b.handle; fresh.proxy=b.proxy; fresh.color=b.color; fresh.destination=b.destination; fresh.device=b.device
             try commit(brands+[fresh])
         }
         if let saved=brands.first(where:{$0.id==b.id}), saved.pid != nil {
@@ -151,6 +157,7 @@ struct Problem: LocalizedError {
         struct Item: Codable {
             let name, handle: String
             let destination: Destination
+            let device: DeviceProfile?
             let color: Int
             let archived: Bool
         }
@@ -160,7 +167,7 @@ struct Problem: LocalizedError {
     private static let format = "BrandDesk.settings.v1"
     func exportSettings(_ selected: UUID? = nil) throws -> Data {
         let items=brands.filter { selected == nil || selected == $0.id }.map {
-            Transfer.Item(name:$0.name,handle:$0.handle,destination:$0.destination,color:$0.color,archived:$0.archived)
+            Transfer.Item(name:$0.name,handle:$0.handle,destination:$0.destination,device:$0.device,color:$0.color,archived:$0.archived)
         }
         guard !items.isEmpty else {throw Problem("There are no profiles to export.")}
         let output=try JSONEncoder().encode(Transfer(format:Self.format,profiles:items))
@@ -179,7 +186,7 @@ struct Problem: LocalizedError {
                 throw Problem("Invalid profile settings. No profiles imported.")
             }
             if names.insert(name.lowercased()).inserted {
-                merged.append(Brand(name:name,handle:item.handle,destination:item.destination,color:item.color,archived:item.archived))
+                merged.append(Brand(name:name,handle:item.handle,destination:item.destination,device:item.device ?? .desktop,color:item.color,archived:item.archived))
             }
         }
         let added=merged.count-brands.count
