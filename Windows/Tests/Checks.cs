@@ -50,6 +50,10 @@ try {
     using(var archive=new ZipArchive(unsafeBytes,ZipArchiveMode.Create,true))
         archive.CreateEntry("../outside.txt");
     Invalid(()=>AutoUpdate.Extract(unsafeBytes.ToArray(),Path.Combine(root,"Unsafe"),124),"update traversal rejected");
+    var proxyFolder=Path.Combine(root,"Proxy");
+    BrowserLauncher.SetProxy(proxyFolder,"proxy.local:8080:user:pass");
+    using(var proxyJson=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(proxyFolder,"clearcote-proxy.json"))))
+        Check(proxyJson.RootElement.GetProperty("proxy").GetString()=="proxy.local:8080:user:pass","Windows proxy JSON matches helper contract");
     var folder=again.Folder(a);
     a.Name="Café studio";a.Destination=2;a.Proxy="proxy.local:8080:user:pass";again.Save(a);
     Check(new Store(root).All.First().Url=="chrome://newtab/" && new Store(root).All.First().Proxy==a.Proxy && folder==again.Folder(a),"edit preserves browser identity and proxy");

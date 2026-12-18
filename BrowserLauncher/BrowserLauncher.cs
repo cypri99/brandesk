@@ -28,6 +28,9 @@ namespace BrandDesk {
             [DataMember] public string ip {get;set;}
             [DataMember] public string error {get;set;}
         }
+        [DataContract] sealed class ProxyInfo {
+            [DataMember] public string proxy {get;set;}
+        }
         static readonly HttpClient Http=new HttpClient{Timeout=TimeSpan.FromSeconds(15)};
         delegate bool Callback(IntPtr handle,IntPtr data);
         [DllImport("user32.dll")] static extern bool EnumWindows(Callback callback,IntPtr data);
@@ -55,8 +58,8 @@ namespace BrandDesk {
             var path=ProxyPath(folder);var tmp=path+".tmp";
             try {
                 using(var stream=new FileStream(tmp,FileMode.Create,FileAccess.Write,FileShare.None)) {
-                    new DataContractJsonSerializer(typeof(Dictionary<string,string>)).WriteObject(stream,
-                        new Dictionary<string,string>{{"proxy",proxy??""}});stream.Flush(true);
+                    new DataContractJsonSerializer(typeof(ProxyInfo)).WriteObject(stream,
+                        new ProxyInfo{proxy=proxy??""});stream.Flush(true);
                 }
                 if(File.Exists(path)) File.Replace(tmp,path,null); else File.Move(tmp,path);
             } finally {if(File.Exists(tmp)) File.Delete(tmp);}
