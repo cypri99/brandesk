@@ -293,21 +293,35 @@ def remove_own_runtime(path):
         pass
 
 
-def lookup_location(proxy_url, directory, generation, current_generation):
+def request_json(url, proxy_url=None):
+    proxies = {"http": proxy_url, "https": proxy_url} if proxy_url else {}
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler(proxies))
+    with opener.open(url, timeout=12) as response:
+        return json.loads(response.read(65536))
+
+
+def query_location(proxy_url):
     try:
-        opener = urllib.request.build_opener(
-            urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
+        identity = request_json("https://api.ipify.org?format=json", proxy_url)
+        ip = identity.get("ip") or ""
+        if not ip:
+            raise ValueError("No proxy exit IP")
+        data = request_json(
+            "http://ip-api.com/json/{}?fields=status,countryCode,query,timezone".format(ip)
         )
-        with opener.open(
-            "http://ip-api.com/json/?fields=status,countryCode,query", timeout=12,
-        ) as response:
-            data = json.loads(response.read(65536))
-        location = {
+        if data.get("status") != "success":
+            raise ValueError("No proxy exit country")
+        return {
             "country": data.get("countryCode") or "",
-            "ip": data.get("query") or "",
-        } if data.get("status") == "success" else {"error": "unavailable"}
+            "ip": ip,
+            "timezone": data.get("timezone") or "",
+        }
     except Exception:
-        location = {"error": "unavailable"}
+        return {"error": "unavailable"}
+
+
+def lookup_location(proxy_url, directory, generation, current_generation):
+    location = query_location(proxy_url)
     if generation == current_generation():
         atomic_write(directory / LOCATION_FILE, json.dumps(location))
 
@@ -343,6 +357,18 @@ def run(directory, page):
         try:
             server = serve(geoip=True, ready_timeout=120, **options)
         except GeoipError:
+            location = query_location(switching_proxy.url)
+            atomic_write(directory / LOCATION_FILE, json.dumps(location))
+            if location.get("timezone"):
+                options["timezone"] = location["timezone"]
+            languages = {
+                "FR": "fr-FR,fr;q=0.9", "GB": "en-GB,en;q=0.9",
+                "DE": "de-DE,de;q=0.9", "ES": "es-ES,es;q=0.9",
+                "IT": "it-IT,it;q=0.9", "CA": "en-CA,en;q=0.9",
+            }
+            options["accept_language"] = languages.get(
+                location.get("country"), "en-US,en;q=0.9",
+            )
             server = serve(geoip=False, ready_timeout=120, **options)
         runtime = {
             "format": 1,
