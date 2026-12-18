@@ -2,7 +2,7 @@ BrandDesk for Windows
 =====================
 
 Requirements
-Windows 10 or 11 with .NET Framework 4.8 or newer, Python 3.11 and ClearCote.
+Windows 10 or 11 with .NET Framework 4.8 or newer, Python 3.11 or newer and ClearCote.
 This is a portable, unsigned desktop application. No administrator access needed.
 Before opening BrandDesk, run this once from the extracted folder:
 
