@@ -84,15 +84,22 @@ namespace BrandDesk {
         }
         static string Base64(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value));
         static void StartInstaller(string staging,string target) {
+            var log=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "BrandDesk","update-installer.log");
             var script="$source=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"+Base64(staging)+"'));"
                 +"$target=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"+Base64(target)+"'));"
-                +"Wait-Process -Id "+Process.GetCurrentProcess().Id+" -Timeout 604800 -ErrorAction SilentlyContinue;"
-                +"if(Get-Process -Id "+Process.GetCurrentProcess().Id+" -ErrorAction SilentlyContinue){exit};"
-                +"for($i=0;$i -lt 30;$i++){try{Copy-Item -Path (Join-Path $source '*') -Destination $target -Recurse -Force -ErrorAction Stop;"
-                +"Start-Process -FilePath (Join-Path $target 'BrandDesk.exe') -WorkingDirectory $target;break}catch{Start-Sleep -Seconds 1}};"
-                +"Remove-Item -LiteralPath $source -Recurse -Force -ErrorAction SilentlyContinue";
+                +"$log=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"+Base64(log)+"'));"
+                +"try{"
+                +"while(Get-Process -Id "+Process.GetCurrentProcess().Id+" -ErrorAction SilentlyContinue){Start-Sleep -Milliseconds 500};"
+                +"$copied=$false;for($i=0;$i -lt 30;$i++){try{Copy-Item -Path (Join-Path $source '*') -Destination $target -Recurse -Force -ErrorAction Stop;"
+                +"$copied=$true;break}catch{if($i -eq 29){throw};Start-Sleep -Seconds 1}};"
+                +"if($copied){Start-Process -FilePath (Join-Path $target 'BrandDesk.exe') -WorkingDirectory $target -ErrorAction Stop};"
+                +"Remove-Item -LiteralPath $source -Recurse -Force -ErrorAction SilentlyContinue"
+                +"}catch{$message=(Get-Date -Format s)+' '+$_.Exception.Message;"
+                +"New-Item -ItemType Directory -Path (Split-Path $log) -Force -ErrorAction SilentlyContinue|Out-Null;"
+                +"Add-Content -LiteralPath $log -Value $message -ErrorAction SilentlyContinue}";
             var encoded=Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-            Process.Start(new ProcessStartInfo("powershell.exe","-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand "+encoded){
+            Process.Start(new ProcessStartInfo("powershell.exe","-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand "+encoded){
                 UseShellExecute=false,CreateNoWindow=true
             });
         }
@@ -115,7 +122,7 @@ namespace BrandDesk {
                 try {if(Directory.Exists(staging)) Directory.Delete(staging,true);} catch { }
                 throw;
             }
-            return "BrandDesk "+manifest.version+" (build "+manifest.build+") downloaded. Close BrandDesk to install it and reopen automatically.";
+            return "BrandDesk "+manifest.version+" (build "+manifest.build+") downloaded. Restart now to install it?";
         }
     }
 }

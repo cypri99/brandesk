@@ -90,7 +90,10 @@ namespace BrandDesk {
             Sync(true);CheckUpdate();timer.Start();
         }
         void CheckUpdate(){
-            _=AutoUpdate.Check(message=>Dispatcher.Invoke(()=>MessageBox.Show(this,message,"Automatic update",MessageBoxButton.OK,MessageBoxImage.Information)));
+            _=AutoUpdate.Check(message=>Dispatcher.Invoke(()=>{
+                var result=MessageBox.Show(this,message,"Automatic update",MessageBoxButton.YesNo,MessageBoxImage.Information);
+                if(result==MessageBoxResult.Yes) Close();
+            }));
         }
         void Sync(bool force=false){
             var set=new HashSet<Guid>();
