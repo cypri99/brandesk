@@ -1,0 +1,7 @@
+Opening in existing browser session.
+Persistence, duplicate and archive checks passed
+Read-only details, deleted ID rejection and archived export passed
+Profile removal, failure rollback, MCP listing and access checks passed
+MCP open_brand launched /Applications/Google Chrome.app
+Opening the start page again retained the tracked browser.
+Launch, restore, close isolation and reopen checks passed

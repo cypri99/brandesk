@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="../Profiles.cs" /><Compile Include="../Bridge.cs" /><Compile Include="../AutoUpdate.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../BrowserLauncher/BrowserLauncher.cs" Link="BrowserLauncher.cs" />
+  </ItemGroup>
+</Project>

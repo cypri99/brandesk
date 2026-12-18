@@ -1,0 +1,40 @@
+MSBuild version 17.9.4+90725d08d for .NET
+  Determining projects to restore...
+  Restored /Users/cmartini/Documents/BrandDesk/Windows/BrandDesk.csproj (in 104 ms).
+  BrandDesk -> /Users/cmartini/Documents/BrandDesk/Windows/bin/Release/net48/BrandDesk.exe
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.96
+PASS two profiles persisted
+PASS labels
+PASS search
+PASS distinct folders
+PASS spaces in folder and Studio URL
+PASS edit preserves browser identity
+PASS archive
+PASS duplicate archived name
+PASS empty name
+PASS invalid handle
+PASS restore and process timestamp
+PASS previous version preserved
+PASS running profile protected
+PASS restore list when recycle fails
+PASS MCP list
+PASS read archived profile without launching
+PASS MCP details field allowlist
+PASS single archived profile export
+PASS login routed to requested profile
+PASS archived, expired and unsupported requests blocked
+PASS archived deletion preserves other profile
+PASS deleted ID unavailable
+PASS delete unopened profile
+PASS corrupt storage protected
+Archive:  ../BrandDesk-Windows.zip
+    testing: BrandDesk.exe            OK
+    testing: BrandDesk.exe.config     OK
+    testing: README.txt               OK
+    testing: BrandDesk-MCP.exe        OK
+No errors detected in compressed data of ../BrandDesk-Windows.zip.

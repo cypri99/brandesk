@@ -1,0 +1,39 @@
+Swift migration checks passed
+Persistence, duplicate and archive checks passed
+Read-only details, deleted ID rejection and archived export passed
+Profile removal, failure rollback, MCP listing and access checks passed
+PASS Mac to Windows
+PASS pages and archive status
+PASS skip duplicates
+PASS single profile
+PASS invalid destination rejected
+PASS failed import is atomic
+PASS two profiles persisted
+PASS labels
+PASS search
+PASS distinct folders
+PASS spaces in folder and Studio URL
+PASS edit preserves browser identity
+PASS archive
+PASS duplicate archived name
+PASS empty name
+PASS invalid handle
+PASS restore and process timestamp
+PASS previous version preserved
+PASS running profile protected
+PASS restore list when recycle fails
+PASS MCP list
+PASS read archived profile without launching
+PASS MCP details field allowlist
+PASS single archived profile export
+PASS login routed to requested profile
+PASS archived, expired and unsupported requests blocked
+PASS archived deletion preserves other profile
+PASS deleted ID unavailable
+PASS delete unopened profile
+PASS corrupt storage protected
+Swift migration checks passed
+Persistence, duplicate and archive checks passed
+Read-only details, deleted ID rejection and archived export passed
+Profile removal, failure rollback, MCP listing and access checks passed
+Round trip matched. Both files contain only version and five profile settings.
